@@ -1,0 +1,42 @@
+# =============================================================================
+# Docker Compose — Full Stack (Linux with NVIDIA GPU)
+# =============================================================================
+# Runs everything in Docker: SearXNG and the Agent.
+# For deployment on Linux servers.
+#
+# Setup:
+#   cp .env.example .env          # fill in OPENROUTER_API_KEY
+#   docker compose -f docker-compose.full.yml up -d
+#   docker logs -f stock-agent
+# =============================================================================
+
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    ports:
+      - "8080:8080"
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8080/
+    restart: unless-stopped
+
+  agent-app:
+    build: .
+    container_name: stock-agent
+    ports:
+      - "5001:5000"
+    depends_on:
+      - searxng
+    volumes:
+      - ./reports:/app/reports
+      - ./data:/app/data
+    environment:
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-deepseek/deepseek-v3.2}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - OPENROUTER_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - SEARXNG_URL=http://searxng:8080
+    # Override entrypoint for interactive use:
+    #   docker exec -it stock-agent uv run python -m src.main --ticker RELIANCE.NS
+    stdin_open: true
+    tty: true
+    restart: unless-stopped

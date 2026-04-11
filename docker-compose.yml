@@ -1,0 +1,39 @@
+# =============================================================================
+# Docker Compose — Local Dev Mode (macOS / Apple Silicon)
+# =============================================================================
+# Runs SearXNG and the Stock Analyst Agent web UI in Docker.
+# Ollama (if used in future) should run natively on your Mac
+# for GPU acceleration via Metal.
+#
+# Setup:
+#   cp .env.example .env          # fill in OPENROUTER_API_KEY
+#   docker compose up -d
+#   Open http://localhost:5001 in your browser
+# =============================================================================
+
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    ports:
+      - "8080:8080"
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8080/
+    restart: unless-stopped
+
+  agent-web:
+    build: .
+    container_name: stock-agent-web
+    ports:
+      - "5001:5000"
+    depends_on:
+      - searxng
+    volumes:
+      - ./reports:/app/reports
+      - ./data:/app/data
+    environment:
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-deepseek/deepseek-v3.2}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - OPENROUTER_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - SEARXNG_URL=http://searxng:8080
+    restart: unless-stopped

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Analyst Agent</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <!-- marked.js for client-side markdown rendering (no build step) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="logo">STOCK<span>ANALYST</span></div>
+    <div class="date-badge" id="date-badge">Loading…</div>
+    <div class="spacer"></div>
+    <div class="status-bar" id="status-bar">Ready</div>
+  </header>
+
+  <!-- ── Sidebar: saved reports ── -->
+  <aside class="sidebar">
+    <h3>Saved Reports</h3>
+    <ul class="report-list" id="report-list">
+      <li><span class="sidebar-empty">Loading…</span></li>
+    </ul>
+  </aside>
+
+  <!-- ── Main: controls + report output ── -->
+  <main>
+    <div class="controls">
+      <label for="universe-select">Universe</label>
+      <select id="universe-select">
+        <option value="nifty50">Nifty 50</option>
+        <option value="nifty500">Nifty 500</option>
+      </select>
+
+      <label for="ticker-input">Ticker</label>
+      <input
+        type="text"
+        id="ticker-input"
+        placeholder="Optional: e.g. RELIANCE.NS"
+        style="width: 200px"
+      />
+
+      <button class="btn-scan" id="scan-btn">Run Scan</button>
+    </div>
+
+    <div id="report-output">
+      <div class="empty-state">
+        <div class="icon">📊</div>
+        <p>Select a universe and click <strong>Run Scan</strong> to find high-probability NSE swing-trade setups.</p>
+        <p style="margin-top:6px;color:#586374;font-size:11px">5-strategy scan → LLM analysis → news vetting → confidence score</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── Right panel: live progress ── -->
+  <aside class="panel">
+    <h3>Live Progress</h3>
+
+    <p class="progress-idle" id="progress-idle">Idle — waiting for scan…</p>
+
+    <div id="node-progress"></div>
+
+    <div class="ticker-section" id="ticker-section" style="display:none">
+      <h4>Shortlisted Tickers</h4>
+      <div class="ticker-chips"></div>
+    </div>
+  </aside>
+
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

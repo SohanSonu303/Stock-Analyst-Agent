@@ -1,0 +1,51 @@
+# SearXNG settings for Stock Analyst Agent
+# Minimal config — enables JSON output and news category for our search.py client.
+
+general:
+  instance_name: "Stock Analyst SearXNG"
+  debug: false
+
+server:
+  port: 8080
+  bind_address: "0.0.0.0"
+  secret_key: "change-this-to-a-random-secret-in-production"
+  base_url: false
+  image_proxy: false
+
+ui:
+  static_use_hash: false
+  default_locale: ""
+  default_theme: simple
+  query_in_title: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "en"
+  ban_time_on_fail: 5
+  max_ban_time_on_fail: 120
+  formats:
+    - html
+    - json    # required by src/tools/search.py
+
+engines:
+  - name: google news
+    engine: google_news
+    categories: news
+    shortcut: gn
+
+  - name: bing news
+    engine: bing_news
+    categories: news
+    shortcut: bn
+
+  - name: duckduckgo
+    engine: duckduckgo
+    categories: general
+    shortcut: ddg
+
+categories_as_tabs:
+  general:
+    name: General
+  news:
+    name: News
